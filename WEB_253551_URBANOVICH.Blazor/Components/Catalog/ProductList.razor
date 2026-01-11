@@ -1,0 +1,36 @@
+@using WEB_253551_URBANOVICH.Domain.Entities
+
+@if (Dishes.Count == 0)
+{
+    <div class="alert alert-warning">No dishes found.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th style="width: 150px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Dishes)
+            {
+                <tr>
+                    <td>@d.Name</td>
+                    <td>
+                        <button type="button" class="btn btn-outline-primary btn-sm"
+                                @onclick="() => DishSelected.InvokeAsync(d.Id)">
+                            Details
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<Dish> Dishes { get; set; } = Array.Empty<Dish>();
+    [Parameter] public EventCallback<int> DishSelected { get; set; }
+}

@@ -1,0 +1,29 @@
+@using WEB_253551_URBANOVICH.Domain.Entities
+
+<div class="mb-3">
+    <label class="form-label">Category</label>
+
+    <select class="form-select" @onchange="OnChanged">
+        <option value="" selected="@string.IsNullOrWhiteSpace(SelectedCategory)">All</option>
+
+        @foreach (var c in Categories)
+        {
+            <option value="@c.NormalizedName" selected="@(SelectedCategory == c.NormalizedName)">
+                @c.Name
+            </option>
+        }
+    </select>
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<Category> Categories { get; set; } = Array.Empty<Category>();
+    [Parameter] public string? SelectedCategory { get; set; }
+
+    [Parameter] public EventCallback<string?> CategoryChanged { get; set; }
+
+    private async Task OnChanged(ChangeEventArgs e)
+    {
+        var v = e.Value?.ToString();
+        await CategoryChanged.InvokeAsync(string.IsNullOrWhiteSpace(v) ? null : v);
+    }
+}

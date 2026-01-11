@@ -1,0 +1,56 @@
+@page "/catalog"
+@rendermode InteractiveServer
+
+@using WEB_253551_URBANOVICH.Domain.Entities
+@using WEB_253551_URBANOVICH.Blazor.Components.Catalog
+@using WEB_253551_URBANOVICH.Blazor.Services
+
+@inject IDataService DataService
+
+<PageTitle>Catalog</PageTitle>
+
+<h1>Catalog</h1>
+
+<CategorySelector Categories="DataService.Categories"
+                  SelectedCategory="DataService.SelectedCategory"
+                  CategoryChanged="OnCategoryChanged" />
+
+<ProductList Dishes="DataService.Dishes"
+             DishSelected="OnDishSelected" />
+
+<Pager CurrentPage="DataService.CurrentPage"
+       TotalPages="DataService.TotalPages"
+       PageChanged="OnPageChanged" />
+
+<ProductDetails SelectedDish="@SelectedDish" />
+
+@code {
+    private Dish? SelectedDish;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await DataService.LoadCategoriesAsync();
+        await DataService.LoadDishesAsync(null, 1);
+    }
+
+    private async Task OnCategoryChanged(string? category)
+    {
+        SelectedDish = null;
+        await DataService.LoadDishesAsync(category, 1);
+        StateHasChanged();
+    }
+
+    private async Task OnPageChanged(int page)
+    {
+        SelectedDish = null;
+        await DataService.LoadDishesAsync(DataService.SelectedCategory, page);
+        StateHasChanged();
+    }
+
+    private Task OnDishSelected(int id)
+    {
+        SelectedDish = DataService.Dishes.FirstOrDefault(d => d.Id == id);
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+}
